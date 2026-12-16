@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fewer Grounded Aircraft: AI Predictive Maintenance Case</title>
+<meta name="description" content="An executive case study: the two-year economics of AI predictive maintenance for a 270-aircraft Embraer E175 regional fleet, with an interactive ROI model.">
+<meta property="og:title" content="Fewer Grounded Aircraft: AI Predictive Maintenance Case">
+<meta property="og:description" content="$10.4M in, $40.0M out over two years: an interactive business case for AI predictive maintenance on a regional E175 fleet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <span class="mark">CASE&nbsp;/&nbsp;E175&nbsp;/&nbsp;PdM</span>
+    <nav aria-label="Sections">
+      <a href="#problem">Problem</a>
+      <a href="#model">ROI model</a>
+      <a href="#risk">Sensitivity</a>
+      <a href="#pilot">Pilot</a>
+      <a href="#loop">Decision loop</a>
+      <a href="#ask">The ask</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrap">
+    <p class="eyebrow">Executive case study · AI predictive maintenance · Regional aviation</p>
+    <h1>Fewer grounded aircraft.</h1>
+    <p class="lede">A 270-aircraft Embraer E175 fleet spends about <strong>$944M a year</strong> on maintenance. Every unplanned grounding stops block-hour revenue and dents the reliability score the airline's major partners pay for. This case asks one question a CEO could approve on a Monday: <em>can we see component failures early enough to fix them during the overnight checks we already pay for?</em></p>
+
+    <div class="kpis" aria-live="polite">
+      <div class="kpi"><span class="kpi-label">Two-year investment</span><span class="kpi-val" id="k-cost">$10.4M</span></div>
+      <div class="kpi"><span class="kpi-label">Two-year benefit</span><span class="kpi-val good" id="k-ben">$40.0M</span></div>
+      <div class="kpi"><span class="kpi-label">Net value</span><span class="kpi-val good" id="k-net">$29.6M</span></div>
+      <div class="kpi"><span class="kpi-label">Benefit per $1</span><span class="kpi-val" id="k-bcr">3.8×</span></div>
+      <div class="kpi"><span class="kpi-label">Payback</span><span class="kpi-val" id="k-pay">Month 7</span></div>
+    </div>
+    <p class="fine">Figures update live as you change the assumptions in the ROI model below. Base case: team estimates built from public filings and industry benchmarks.</p>
+  </div>
+</section>
+
+<!-- FLEET STRIP -->
+<section class="strip" aria-label="Fleet facts">
+  <div class="wrap strip-in">
+    <div><span class="num">487</span><span class="lab">aircraft in the fleet</span></div>
+    <div><span class="num">270</span><span class="lab">identical E175 airframes</span></div>
+    <div><span class="num">863,513</span><span class="lab">departures in 2025</span></div>
+    <div><span class="num">1.48M</span><span class="lab">block hours in 2025</span></div>
+    <div><span class="num">$943.8M</span><span class="lab">maintenance, materials &amp; repairs</span></div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section id="problem" class="sec">
+  <div class="wrap grid-2">
+    <div>
+      <p class="kicker">01 · The problem</p>
+      <h2>A grounded jet costs twice.</h2>
+      <p>Under a capacity-purchase agreement, a regional airline is paid by the block hour. An aircraft on the ground (AOG) stops that revenue <em>and</em> costs reliability credit with the major partner at the same moment. Industry estimates put a single AOG day at $50,000 to $150,000, and a two- to three-day event at up to $600,000 once rush parts, overtime, repositioning and passenger compensation are counted.</p>
+      <p>Meanwhile maintenance is budgeted flat for the coming year while flying grows in the mid single digits. The gap has to come from somewhere.</p>
+      <p class="note">Why this fleet: 270 nearly identical airframes create one deep, consistent maintenance dataset. Few airlines have data shaped this well for prediction.</p>
+    </div>
+    <div class="card calc">
+      <h3>What does one grounding cost?</h3>
+      <label class="ctl">Cost per AOG day <output id="o-aogday">$100K</output>
+        <input type="range" id="aogday" min="50" max="150" step="5" value="100" aria-describedby="aog-help">
+      </label>
+      <label class="ctl">Days grounded <output id="o-aogdays">2.0</output>
+        <input type="range" id="aogdays" min="0.5" max="3" step="0.5" value="2">
+      </label>
+      <label class="ctl">Unplanned groundings avoided per year <output id="o-aogn">40</output>
+        <input type="range" id="aogn" min="0" max="150" step="5" value="40">
+      </label>
+      <div class="calc-out">
+        <div><span class="lab">Cost of one event</span><span class="big" id="aog-one">$200K</span></div>
+        <div><span class="lab">Value of avoiding them</span><span class="big good" id="aog-all">$8.0M / yr</span></div>
+      </div>
+      <p class="fine" id="aog-help">Range from industry AOG estimates ($50K–$150K per day). This calculator is separate from the ROI model, which uses a more conservative $25K per maintenance cancellation.</p>
+    </div>
+  </div>
+</section>
+
+<!-- IDEA -->
+<section class="sec alt">
+  <div class="wrap">
+    <p class="kicker">02 · The idea</p>
+    <h2>Score every component, every night.</h2>
+    <div class="flow" role="list">
+      <div class="step" role="listitem"><span class="sn">1</span><h3>Data in</h3><p>Component-removal records, pilot write-ups, ACARS messages and flight-data downloads, plus the OEM's aircraft-health feed.</p></div>
+      <div class="step" role="listitem"><span class="sn">2</span><h3>Nightly score</h3><p>A model estimates each component's probability of failure within the next 10–30 flights.</p></div>
+      <div class="step" role="listitem"><span class="sn">3</span><h3>Overnight fix</h3><p>High-risk items are routed into checks that are already scheduled, so no extra downtime is created.</p></div>
+      <div class="step" role="listitem"><span class="sn">4</span><h3>Parts positioned</h3><p>Spares move to the right station before the failure, not after it, cutting rush logistics.</p></div>
+    </div>
+    <div class="grid-3 facts">
+      <div><h3>What kind of AI</h3><p><em>Cognitive insight</em>: pattern detection on operational data. An incremental step, not a moonshot (Davenport &amp; Ronanki, 2018).</p></div>
+      <div><h3>Prediction vs. judgment</h3><p>The model supplies the prediction; controllers and scheduling rules supply the judgment about what to act on tonight (Agrawal et al., 2022).</p></div>
+      <div><h3>Sourcing: blend</h3><p>Buy the OEM data pipeline, build the fleet-specific model, keep ownership in Technical Operations (Piscione, 2025).</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROOF -->
+<section class="sec">
+  <div class="wrap grid-2">
+    <div>
+      <p class="kicker">03 · Proof it works</p>
+      <h2>The assumptions sit well below the evidence.</h2>
+      <p>Delta's predictive-maintenance program cut maintenance cancellations from more than 5,600 in 2010 to 55 in 2018, with a 95% prediction hit rate. Deloitte's cross-industry benchmark is 5–10% lower maintenance cost and 10–20% more uptime.</p>
+      <p>This case assumes a 25% cut in cancellations in Year 1 and 40% in Year 2, and materials savings of just 0.5% then 1.5%. No U.S. regional had yet done this on the E175, which is the opportunity.</p>
+    </div>
+    <figure class="card chart-card">
+      <figcaption>Case assumptions vs. published results</figcaption>
+      <div class="chart-box"><canvas id="ch-bench" role="img" aria-label="Bar chart comparing case assumptions with published results: cancellation reduction 25 and 40 percent versus Delta's 99 percent; materials savings 0.5 and 1.5 percent versus Deloitte's 5 to 10 percent"></canvas></div>
+    </figure>
+  </div>
+</section>
+
+<!-- MODEL -->
+<section id="model" class="sec alt">
+  <div class="wrap">
+    <p class="kicker">04 · The money</p>
+    <h2>Two-year business case. Change any assumption.</h2>
+    <div class="model">
+      <form class="card controls" id="controls" aria-label="Model assumptions">
+        <fieldset>
+          <legend>Benefits</legend>
+          <label class="ctl">Baseline maintenance cancellations / yr <output id="o-base"></output>
+            <input type="range" id="base" min="600" max="2000" step="50" value="1300"></label>
+          <label class="ctl">Cost per cancellation <output id="o-unit"></output>
+            <input type="range" id="unit" min="10" max="60" step="1" value="25"></label>
+          <label class="ctl">Cancellation cut, Year 1 <output id="o-r1"></output>
+            <input type="range" id="r1" min="0" max="60" step="1" value="25"></label>
+          <label class="ctl">Cancellation cut, Year 2 <output id="o-r2"></output>
+            <input type="range" id="r2" min="0" max="70" step="1" value="40"></label>
+          <label class="ctl">Materials &amp; rush-logistics savings, Year 1 <output id="o-m1"></output>
+            <input type="range" id="m1" min="0" max="3" step="0.1" value="0.5"></label>
+          <label class="ctl">Materials &amp; rush-logistics savings, Year 2 <output id="o-m2"></output>
+            <input type="range" id="m2" min="0" max="5" step="0.1" value="1.5"></label>
+          <label class="ctl">Benefit realization (haircut) <output id="o-hc"></output>
+            <input type="range" id="hc" min="25" max="100" step="5" value="100"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Costs</legend>
+          <label class="ctl">OEM platform &amp; data feeds, per year <output id="o-plat"></output>
+            <input type="range" id="plat" min="1" max="6" step="0.1" value="3.2"></label>
+          <label class="ctl">Build cost multiplier <output id="o-cm"></output>
+            <input type="range" id="cm" min="0.5" max="2" step="0.1" value="1"></label>
+        </fieldset>
+        <div class="btns">
+          <button type="button" class="btn" data-preset="base">Base case</button>
+          <button type="button" class="btn" data-preset="half">Half the benefits</button>
+          <button type="button" class="btn" data-preset="bear">Bear case</button>
+        </div>
+      </form>
+
+      <div class="outputs">
+        <div class="out-row">
+          <div class="out"><span class="lab">Total cost</span><span class="big" id="m-cost"></span></div>
+          <div class="out"><span class="lab">Total benefit</span><span class="big good" id="m-ben"></span></div>
+          <div class="out"><span class="lab">Net value</span><span class="big" id="m-net"></span></div>
+          <div class="out"><span class="lab">Payback</span><span class="big" id="m-pay"></span></div>
+        </div>
+        <figure class="card chart-card">
+          <figcaption>Cumulative cash position, month by month ($M)</figcaption>
+          <div class="chart-box tall"><canvas id="ch-cum" role="img" aria-label="Line chart of cumulative net cash over 24 months"></canvas></div>
+        </figure>
+        <figure class="card chart-card">
+          <figcaption>Where the money goes, and where it comes back ($M)</figcaption>
+          <div class="chart-box tall"><canvas id="ch-years" role="img" aria-label="Stacked bar chart of costs and benefits by year"></canvas></div>
+        </figure>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table class="ledger" aria-label="Two-year cost and benefit ledger">
+        <thead><tr><th scope="col"></th><th scope="col">Year 1</th><th scope="col">Year 2</th><th scope="col">Two-year</th></tr></thead>
+        <tbody id="ledger"></tbody>
+      </table>
+    </div>
+    <p class="fine">Cancellation baseline derived from the fleet's departure count and public regional controllable-cancellation rates; $25K per cancellation sits at the low end of industry AOG ranges. Costs are front-loaded in Year 1 and benefits ramp from a 90-day pilot to full-fleet rollout by month 9.</p>
+  </div>
+</section>
+
+<!-- SENSITIVITY -->
+<section id="risk" class="sec">
+  <div class="wrap grid-2">
+    <div>
+      <p class="kicker">05 · What moves the answer</p>
+      <h2>Built to survive a 50% haircut.</h2>
+      <p>The tornado shows how much two-year net value moves when each driver swings from its low to its high case, holding everything else at the current settings. <span id="torn-note">The case stays positive in every single-driver scenario.</span></p>
+      <p>At half the modeled benefits the program still returns roughly <strong id="half-ratio">2:1</strong> over two years.</p>
+      <p class="note">AI payoffs arrive on "enterprise time" (Hlivko, 2025). The case promises integration into one workflow with first-year payback, not transformation.</p>
+    </div>
+    <figure class="card chart-card">
+      <figcaption>Two-year net value by driver, low → high ($M)</figcaption>
+      <div class="chart-box tall"><canvas id="ch-tornado" role="img" aria-label="Tornado chart of net value sensitivity to each assumption"></canvas></div>
+    </figure>
+  </div>
+</section>
+
+<!-- PILOT -->
+<section id="pilot" class="sec alt">
+  <div class="wrap grid-2">
+    <div>
+      <p class="kicker">06 · The pilot</p>
+      <h2>60 aircraft. One hub. 90 days. About $1.5M.</h2>
+      <ul class="ticks">
+        <li><strong>Judge on outcomes:</strong> maintenance cancellations and AOG hours, not model accuracy (van den Broek et al., 2025).</li>
+        <li><strong>Holdout control:</strong> the other E175 hubs are the comparison group, so the pilot is a test, not a before-and-after story (Véliz, 2021).</li>
+        <li><strong>Build trust:</strong> controllers see the model's reasoning; the first 100 predicted removals are bench-tested (Frick, 2015).</li>
+        <li><strong>Roll out:</strong> all 270 E175s by month 9; CRJ fleet evaluated in Year 2.</li>
+      </ul>
+      <label class="ctl">Simulated effect at the pilot hub <output id="o-eff">25%</output>
+        <input type="range" id="eff" min="0" max="50" step="5" value="25"></label>
+    </div>
+    <figure class="card chart-card">
+      <figcaption>How the holdout test reads (illustrative simulation)</figcaption>
+      <div class="chart-box tall"><canvas id="ch-pilot" role="img" aria-label="Line chart of simulated weekly cancellations per 10 aircraft at the pilot hub versus control hubs over 13 weeks"></canvas></div>
+      <p class="fine pad">Simulated weekly cancellations per 10 aircraft with normal week-to-week noise. The gap after week 4 is the signal the pilot must show.</p>
+    </figure>
+  </div>
+</section>
+
+<!-- LOOP -->
+<section id="loop" class="sec">
+  <div class="wrap grid-2">
+    <div>
+      <p class="kicker">07 · Who decides</p>
+      <h2>The machine schedules. People own the exceptions.</h2>
+      <p>The governance model is <em>human-in-the-loop-for-exceptions</em> (Ross &amp; Taylor, 2021): the system schedules routine swaps on its own, a maintenance controller reviews only low-confidence flags, and every decision is logged with its inputs so it can be explained to the FAA and to partner airlines.</p>
+      <p>Move the confidence threshold to see the trade-off between automation and controller workload.</p>
+      <label class="ctl">Auto-schedule when confidence is at least <output id="o-thr">80%</output>
+        <input type="range" id="thr" min="50" max="99" step="1" value="80"></label>
+      <div class="out-row">
+        <div class="out"><span class="lab">Flags auto-scheduled</span><span class="big good" id="l-auto"></span></div>
+        <div class="out"><span class="lab">Sent to a controller</span><span class="big" id="l-rev"></span></div>
+        <div class="out"><span class="lab">Controller reviews / night</span><span class="big" id="l-n"></span></div>
+      </div>
+      <p class="fine">Illustrative: assumes about 120 flags per night across the fleet, with confidence scores spread the way a well-calibrated model's typically are.</p>
+    </div>
+    <figure class="card chart-card">
+      <figcaption>Where tonight's flags go (illustrative)</figcaption>
+      <div class="chart-box tall"><canvas id="ch-loop" role="img" aria-label="Histogram of model confidence scores split into auto-scheduled and controller review"></canvas></div>
+    </figure>
+  </div>
+</section>
+
+<!-- RISKS -->
+<section class="sec alt">
+  <div class="wrap">
+    <p class="kicker">08 · Risks, named up front</p>
+    <h2>Integration, not the model, is where pilots die.</h2>
+    <div class="table-wrap">
+      <table class="risks">
+        <thead><tr><th scope="col">Risk</th><th scope="col">Mitigation</th><th scope="col">Anchor</th></tr></thead>
+        <tbody>
+          <tr><td>Legacy data quality</td><td>E175 only at first; data cleaning is inside the pilot budget</td><td>Kudyba (2022)</td></tr>
+          <tr><td>Mechanic trust</td><td>Reasoning visible; first 100 removals bench-tested; controllers keep the exception decision</td><td>Frick (2015)</td></tr>
+          <tr><td>Explainability to regulators and partners</td><td>Every decision carries its inputs; auditable log</td><td>Satell &amp; Sutton (2019)</td></tr>
+          <tr><td>Optimizing the wrong proxy</td><td>Objective stated as reliability at acceptable cost, tracked with two outcome metrics</td><td>Luca et al. (2016)</td></tr>
+          <tr><td>Controller deskilling</td><td>Controllers still diagnose a sample manually to keep expertise current</td><td>Purdy &amp; Williams (2023)</td></tr>
+          <tr><td>Ripple effects on suppliers</td><td>Share forecasts with repair shops and parts suppliers</td><td>Agrawal et al. (2022)</td></tr>
+          <tr><td>Workforce message</td><td>Framed as task redesign and reskilling, not headcount reduction</td><td>Sadun (2023)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>AI itself confers no durable advantage; every rival can buy it (Barney &amp; Reeves, 2024). The moat here is the asset competitors cannot buy: a single-type fleet's maintenance history, with AI as the amplifier.</p>
+  </div>
+</section>
+
+<!-- ASK -->
+<section id="ask" class="sec ask">
+  <div class="wrap">
+    <p class="kicker">09 · The ask</p>
+    <h2>Approve a 90-day pilot.</h2>
+    <ol class="ask-list">
+      <li><span>About $1.5M</span> for 60 E175s at one hub.</li>
+      <li><span>One owner</span> in Technical Operations, not IT.</li>
+      <li><span>Data access</span> for one hub, starting next quarter.</li>
+      <li><span>Day-90 review</span> against maintenance cancellations and AOG hours.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="sec about">
+  <div class="wrap grid-2">
+    <div>
+      <h2 class="small">About this case</h2>
+      <p>This is an independent academic case study. It is not affiliated with, endorsed by, or produced for SkyWest, Embraer, Delta or any other company named. Company figures come from public filings and press releases; all costs, benefits and simulations are estimates for discussion, to be validated with the operator.</p>
+      <p>Developed from a four-person MBA team project (Team C) at Illinois Tech's Stuart School of Business, Fall 2026. Site, interactive model and executive framing by <a href="https://fredlogan.phd">Fred Logan, PhD</a>.</p>
+    </div>
+    <div>
+      <h2 class="small">Sources</h2>
+      <ul class="refs">
+        <li>SkyWest, Inc. (2026, Jan 29). Fourth quarter and annual 2025 results [Press release]; Q4 2025 earnings call.</li>
+        <li>Delta TechOps (2019, Oct 16). Expanding predictive maintenance capabilities with new Airbus partnership.</li>
+        <li>Diagilev, E. (2025). The real cost of AOG. <em>Air Cargo Week</em>.</li>
+        <li>Schleichert, O. P., et al. (2017). <em>Predictive maintenance: Position paper</em>. Deloitte Analytics Institute.</li>
+        <li>Agrawal, Gans &amp; Goldfarb (2022); Barney &amp; Reeves (2024); Davenport &amp; Ronanki (2018); Frick (2015); Hlivko (2025); Kudyba (2022); Luca, Kleinberg &amp; Mullainathan (2016); Piscione (2025); Purdy &amp; Williams (2023); Ross &amp; Taylor (2021); Sadun (2023); Satell &amp; Sutton (2019); van den Broek, Hellauer &amp; Wang (2025); Véliz (2021). <em>Harvard Business Review</em>.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot"><div class="wrap">© 2026 Fred Logan · Independent academic case study · Figures are estimates</div></footer>
+
+<script src="vendor/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
