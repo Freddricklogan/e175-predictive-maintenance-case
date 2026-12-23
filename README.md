@@ -29,7 +29,7 @@ Static HTML, CSS and vanilla JavaScript with [Chart.js](https://www.chartjs.org/
 
 ## Disclaimer
 
-Independent academic case study, not affiliated with or endorsed by any company named. Company figures come from public filings and press releases; all costs, benefits and simulations are estimates for discussion. Developed from a four-person MBA team project at Illinois Tech's Stuart School of Business (Fall 2026); site, interactive model and executive framing by Fred Logan, PhD.
+Independent academic case study, not affiliated with or endorsed by any company named. Company figures come from public filings and press releases; all costs, benefits and simulations are estimates for discussion. Executive case study developed by a four-person project team at Illinois Tech; interactive model, site design and executive framing by Fred Logan, PhD.
 
 ## License
 

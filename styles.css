@@ -123,3 +123,7 @@ thead th{font:600 12px var(--mono);letter-spacing:.1em;text-transform:uppercase;
 .refs{padding-left:18px}.refs li{margin-bottom:8px}
 .foot{padding-block:26px;font:500 12.5px var(--mono);color:var(--mute)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+.reveal-op summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px;width:fit-content}
+.reveal-op p{margin-top:.5rem}
+.reveal-op a{color:inherit}
